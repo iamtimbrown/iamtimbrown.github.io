@@ -322,6 +322,197 @@ A managed Postgres both can reach is the standard answer. db.py's SQL mostly car
   8. Smoke test: Tim signs in on his phone (email + LinkedIn); a second person signs in; check
      they can't see each other.
   CHECKPOINT: app live and shareable; no emails flowing yet.
+  PROGRESS 13 Nov: HOSTING DECIDED — Render Starter web service (US$7, Singapore, always on) + Neon
+  Free Postgres (Singapore; permanent free tier, no overage billing, scales to zero) + weekly job
+  as a Render cron (~US$1) or GitHub Actions in 15b => ~US$8/month. Rejected: Render free (sleeps
+  15 min, ~1 min wake; free DB expires in 30 days); Render-only (~US$14); Railway (~US$5-7 but
+  metered). CODE DONE (step 2): db.py runs on Postgres when DATABASE_URL is set, SQLite otherwise
+  (one set of SQL, translated in _Conn); gunicorn; /healthz (503 if DB down); invite-only
+  ALLOWED_EMAILS, fail-closed online (empty list = nobody); site refuses to start online without
+  SIGNALS_SECRET_KEY; base URL auto-filled from Render's RENDER_EXTERNAL_URL; copy_to_postgres.py
+  moves laptop data to Neon. 100 tests pass (also verified against a real Postgres 16).
+  LIVE 13 Nov 12:30 SGT: https://opportunity-radar-9k93.onrender.com (Render Starter, Singapore,
+  auto-deploy on commit, health check /healthz). Neon project "Opportunity-radar" (AWS Singapore,
+  pooled connection); Tim's profile copied in (copy_to_postgres.py now asks for the string with
+  hidden input). Private repo github.com/iamtimbrown/signals-app; Render's GitHub app limited to
+  that one repo. Render env vars: DATABASE_URL, SIGNALS_SECRET_KEY, GMAIL_ADDRESS,
+  GMAIL_APP_PASSWORD, ALLOWED_EMAILS (Tim only). Neon password reset twice after it appeared in
+  chat/screenshots. Tim signed in on his PHONE via the emailed magic link: works end to end.
+  Lessons: GitHub's Authorize button stayed disabled in normal Chrome (extension?) -> incognito
+  worked; Terminal pastes of secrets are fiddly + leak into screen/history -> use a hidden prompt.
+  STEP 5 DONE 13 Nov 16:10: live redirect URL added in LinkedIn (localhost one kept);
+  LINKEDIN_CLIENT_ID/SECRET added in Render (Environment -> Edit -> Import from .env ->
+  Save, rebuild, and deploy). Tim signed in with LinkedIn on the live site.
+  Render tips: the service's own Environment page is under MANAGE (not the "<- Environment"
+  project link); signing in to Render again via GitHub works in normal Chrome once authorised.
+  13 Nov 16:50: SIGNALS_SECRET_KEY ROTATED in Render (old one showed in a Terminal screenshot).
+  Habit: type `clear` before any Terminal screenshot. Radar "already in play" list emptied (Tim:
+  no replies from any of them) in opportunity-radar/profile.json; test_radar.py made independent
+  of it (32/32). Tim to clear the same box on his live-site profile (My radar -> Edit).
+  SAMPLE BRIEFING DECIDED (step 7): a stylised EMAIL mock-up on the landing page, built as the real
+  15b email template (one design, used twice). 9 real leads from runs 1+2 (6 + 9 Nov), labelled as
+  a real week, made generic (no Tim-specific angles/in-play tags). Signals: Profound (SG APAC HQ),
+  Future Secure AI (funding), Gigamon (new ANZ CM), ByteBridge (entering AU), eCloudvalley (AWS SCA),
+  Slalom (SG hub). Roles: Megaport Channel Director Asia, VAST Data Alliances Director NVIDIA APJ,
+  Airwallex Dir Strategic Partnerships APAC (original postings only). Show topics/sections, fit
+  badges, who-to-approach, angle, source links, open-tracking footer. In 15b: dry-run a persona
+  from a FORM-built profile and swap in its output if stronger (doubles as an eval).
+  PRESENTATION (Tim liked, 13 Nov): place it right after the hero ("what lands in your inbox every
+  Monday"). (1) real-email frame: From, subject "6 early signals, 3 roles for this week", Mon 6:47am,
+  unread dot, soft shadow/slight tilt; (2) margin call-outs with arrows: why now / who to call /
+  your angle / checked source / no repeats for 30 days; (3) top 2-3 leads in full, rest faded with
+  "...and 6 more this week"; (4) colour-coded signal-type pills matching "What it watches for" +
+  fit badges; (5) phone frame on mobile. Clean white body in a system font, distinct from the navy
+  site. Caption: "Real leads from the week of 3-9 Nov 2026. Details trimmed for the sample."
+  Draft first at the start of next session for Tim to react to.
+  15a SITE TEST (widened, agreed 13 Nov) with a trusted 2nd person (add their email to
+  ALLOWED_EMAILS in Render first): sample email renders on laptop + phone; privacy link works;
+  uninvited address gets no email; sign-in by email link + LinkedIn; form -> save -> edit ->
+  under-the-hood; neither can open the other's radar (paste the URL); delete removes everything.
+  The weekly EMAIL itself is tested in 15b (Tim as user #1 for one Monday, then sign-up briefing
+  approved by Tim, then testers). 2nd person: Tim's sister (add her email to ALLOWED_EMAILS first).
+  CONTACT/SENDER EMAIL (decided 13 Nov): a new dedicated free Gmail for the app (e.g.
+  opportunityradar.app@...), used as the privacy-page contact AND the sign-in email sender
+  (2-step verification -> app password -> swap GMAIL_ADDRESS + GMAIL_APP_PASSWORD in Render).
+  Morning Brief + Radar keep Tim's own Gmail. Do this first next session (~10 min).
+  NEXT: steps 6-8 (privacy page, sample briefing email, second-person smoke test). (Neon, copy data, private repo + push, Render,
+  LinkedIn callback). Then steps 6-8 (privacy page, sample briefing, smoke test).
+
+16 Nov (15a cont.): prices re-checked — unchanged (Render Starter US$7, Neon Free US$0, cron ~US$1
+  => ~US$8/month). Home button now 3-state: signed out -> "Get your radar started" (+ "Already set up?
+  Sign in"); signed in, no radar -> "Get your radar started" -> form; has a radar -> "Go to your radar".
+  3 new tests (103 pass). Committed + pushed (e3af183) -> Render auto-deploys.
+  STILL TO DO in 15a: app's own Gmail, privacy page, sample briefing email, smoke test with sister.
+  16 Nov eve: app Gmail CREATED = getopportunityradar@gmail.com (password saved in Chrome Password
+  Manager under google.com; passkey on the Mac). 2-Step Verification NOT on yet: Google's new-account
+  "security delay" on the phone number blocks it. PARKED. Next time: check 2SV page -> Turn on (phone
+  should work once the delay clears; NO authenticator app needed — and beware paid lookalike
+  "authenticator" apps; the real Google one is free) -> myaccount.google.com/apppasswords ("Render")
+  -> Render: Manage -> Environment -> swap GMAIL_ADDRESS + GMAIL_APP_PASSWORD -> Save, rebuild, deploy
+  -> test a sign-in email. Until then sign-in emails keep coming from Tim's own Gmail (fine).
+  17 Nov: DONE. Delay had cleared; 2SV on (phone), app password "Render" made, Render GMAIL_ADDRESS +
+  GMAIL_APP_PASSWORD swapped, deploy green. Test sign-in email arrived FROM getopportunityradar@gmail.com
+  but in SPAM (new sender, no reputation) -> marked Not spam. "Check your email" page now names the
+  sender + says check spam / mark Not spam. PRIVACY PAGE built: /privacy (public), linked in footer +
+  sign-in page; contact = PRIVACY_CONTACT env (default getopportunityradar@gmail.com). 112 tests pass.
+  Deliverability lesson: a brand-new Gmail sender lands in spam; real fix at scale = own domain +
+  SPF/DKIM via a transactional sender (Resend/Postmark). For the trial: tell testers to check spam.
+  Privacy intro reworded by Tim (17 Nov): "moves that come before a growth push, key partnerships and
+  senior hires" — pushed + live. IDEA: align the landing-page copy with that framing.
+  17 Nov pm: SAMPLE BRIEFING DONE + live. sample_briefing.py (data) + templates/_briefing.html (email-app
+  window around a classic newsletter: navy banner, white card, Arial; the inner .nl part becomes the real
+  15b email). Leads re-checked 17 Nov from runs 6/9/16 Nov: full = Profound (APAC HQ, 15+ hires, CEO James
+  Cadwallader), Future Secure AI (US$80M at US$1.2B; Capital Brief paywalled -> Startup Daily link),
+  Acronis (Tony Stratton GM ANZ); faded = Slalom, Daylight Security, Gigamon + roles vCluster, Block,
+  VAST. Dropped: eCloudvalley (30 Oct, outside window), Airwallex/DDN (Tim's own). Caption: "Real leads
+  from Radar runs in November 2026." Opens in a <dialog> (also /sample, no-JS fallback) from a hero
+  "FROM A REAL BRIEFING" pill beside the main button: rolls in from the right, headline rotates every
+  3.6s (pauses on hover, still for reduced-motion) + a link under "What you get". 119 tests.
+  Design lessons (Tim): don't push core value props down the page; one entry point not two; a sample
+  must look like an EMAIL, not the site; label it so it can't be mistaken for "your radar".
+  DECIDED 17 Nov: sister's invite HELD until 15b works (first impressions once; she should sign up and get a
+  real briefing). Her email IS already in ALLOWED_EMAILS. Invite email drafted (2 parts: try it now + weekly
+  briefing feedback; she KEEPS her profile). 15a smoke test instead = Tim with TWO accounts (his own in a
+  normal window + getopportunityradar@gmail.com in a private window; add it to ALLOWED_EMAILS first):
+  sign in both, form/save/edit, sample + privacy on phone, each gets 404 on the other's /p/ URL, delete
+  the test account -> signed out + blank form on re-sign-in.
+  17 Nov 16:05: TWO-ACCOUNT SMOKE TEST PASSED on the live site. getopportunityradar@gmail.com added to
+  ALLOWED_EMAILS (kept as Tim's test account). Signed in, form save + edit OK; each account got 404 on the
+  other's /p/ URL (Tim's = /p/tim-brown-global-and-apac-partnerships); deleting the test profile signed it
+  out and re-sign-in showed a blank form. ==> 15a DONE (checkpoint: live, shareable, private, no emails yet).
+  Small fix for later: "Saved ..." timestamps show UTC, not Singapore time.
+  Optional (any time): align landing copy with the privacy-page
+  "growth push, key partnerships, senior hires" framing).
+
+15b SITTING 1 (18 Nov) — ENGINE CONNECTED + EMAIL BUILT (dry runs only, nothing sent, not deployed)
+  signals-app/radar_engine.py = copy of opportunity-radar/radar.py, made multi-user: reset_run() between
+  people, per-person COST CAP (BUDGET_USD, default US$4), prompts written TO the reader ("Your ...", no
+  he/she), raw AI replies kept for diagnosis, + FIND THE PERSON (Haiku, max 5 lookups, name accepted ONLY
+  with a source URL, else title stays). weekly.py = the Monday job: users with email -> config REBUILT from
+  form answers each run (app.build_config) -> engine -> to_briefing() -> templates/email/briefing.html
+  (inline-styled version of the approved sample design) -> send -> record_leads; per-user try/except
+  (fault isolation), purge_old_leads, run summary to ADMIN_EMAIL, exit 1 if anyone failed. --dry-run writes
+  previews/<slug>.html + <slug>-ai-replies.md (gitignored). --only=<email|slug>, --budget=.
+  db.py: lead_history(), users_for_weekly_job(). test_weekly.py 31 tests; test_app.py 121.
+  QUALITY DEBUGGING (the big lesson): form-built hunts returned ~nothing. Cause 1: hunt briefs pasted the
+  full sector/industry text (~400 words) -> fixed: short hunt_sectors()/hunt_where() for searches, full
+  detail kept for judging fit. Cause 2 (found by reading the AI's own replies via compare.py): every hunt
+  RAN OUT OF SEARCHES and rejected good finds 8-14 days old (Profound, Gigamon) -> LOOKBACK_DAYS 7->14 (safe:
+  30-day no-repeat memory) and SEARCHES_PER_HUNT 5->7. Result: every hunt now returns something (7 found,
+  3 kept, all with named contacts), cost ~US$2.46/person/run. Still: run-to-run VARIANCE in thin weeks
+  (Nava found in 1 of 4 runs).
+  DONE 18 Nov: Tim's old Radar history (20 leads from radar_state.json, 6-16 Nov) imported into BOTH the
+  laptop DB and LIVE Neon via import_history.py (--local / hidden Neon prompt; re-runnable). Imported leads
+  count for no-repeats but never appear as "last week" reminders (no details). Neon also got the new
+  leads_sent.details column (auto-migration on connect).
+  DONE 18 Nov: OPEN TRACKING. GET /o/<token>.gif returns a 1x1 GIF (no-store) and records the open;
+  token = itsdangerous-signed [slug, sent_on] with SIGNALS_SECRET_KEY (unforgeable; fake tokens still get
+  the image, record nothing). New table email_opens (user, sent_on, first_opened_at; CASCADE on delete;
+  purged with leads after 12 months); users.last_email_opened_at kept too. weekly.py puts the pixel in each
+  email and the footer then says "This email notes when it's opened (privacy)". NOTE for the Render cron:
+  it needs the SAME SIGNALS_SECRET_KEY as the web service or pixel tokens won't verify. Caveat (boardroom):
+  opens are approximate — image blocking undercounts, Apple Mail Privacy Protection pre-loads (overcounts).
+  Tests: site 128, weekly 43.
+  DONE 19 Nov: MONDAY JOB LIVE. Render Cron Job "opportunity-radar-weekly" (Singapore, Starter, same repo,
+  build pip install -r requirements.txt, command python weekly.py, schedule 47 22 * * 0 = Mon 06:47 SGT).
+  Env: DATABASE_URL, SIGNALS_SECRET_KEY (same as web), GMAIL_ADDRESS/APP_PASSWORD (app Gmail),
+  ANTHROPIC_API_KEY, APP_BASE_URL, ADMIN_EMAIL, WEEKLY_ONLY=iamtimbrown@gmail.com (safety valve).
+  weekly.py: preflight() refuses to run with missing settings (exit 2). First real Trigger Run 19 Nov 13:04:
+  US$2.38, 1 signal (Neo4j: Ish Thukral VP & GM APAC) + 2 roles (Greenhouse originals); briefing + run
+  summary both landed in Tim's INBOX; layout/links/footer OK. Old Radar (GitHub, Mon 07:17) kept running
+  for side-by-side comparison for 1-2 weeks, then switch off (-US$9/month).
+  COST TALLY (estimate, 19 Nov): setup ~US$45-55 one-off; running with 5 users ~US$62/month (Render 8 +
+  AI ~54, i.e. ~US$12/user/month, 85% AI). Tim to set an Anthropic monthly spend limit (auto-reload is on).
+  DONE 20 Nov: PERSONA EVALS (personas.py: Priya Sydney cyber sales, Marcus SG channel, Mei HK/SG fintech;
+  real engine, no DB/email, 8 automatic checks vs landing-page promises). All 3 passed 8/8, ~US$2 each.
+  Roles excellent for all; signals thinner for non-Tim profiles. Found + fixed: duplicate company with a
+  bracketed name (company_key()). Tim's hypothesis "+AI sector -> more signals" TESTED on Priya/Marcus:
+  NOT supported in one run (Priya 1->1, Marcus 5->2; roles arguably better). Lesson: one run per variant
+  can't separate effect from variance. Shipped instead: form hint "More signal types means more leads"
+  (form already pre-ticks all 5). Later idea: an "AI lens" in hunt wording (e.g. AI security for cyber),
+  tested over several runs. Persona spend ~US$10.
+  DONE 20 Nov: FIRST BRIEFING ON SIGN-UP. Saving a radar the first time -> users.welcome_status='pending'
+  + "New radar: <name>" email to ADMIN_EMAIL. welcome.py (run hourly) builds a 30-DAY look-back briefing
+  (engine.set_window), stores it (users.welcome_data), emails Tim a preview + signed approval link.
+  /admin/welcome/<token>: admin-only (signed token AND signed in as ADMIN_EMAIL, else 404), iframe preview,
+  Approve (POST+CSRF) -> send with pixel + record leads -> 'sent'; Skip -> 'skipped'; failures -> 'error'
+  (never retried hourly). jobs.py = ONE hourly cron entry point: welcomes every hour; weekly.py only on
+  Monday 06:xx SGT, once (job_runs table); --weekly forces. Render cron changed to schedule 47 * * * *,
+  command python jobs.py; website needs ADMIN_EMAIL. Tests: weekly 62, site 137.
+  20 Nov 13:19 LIVE TEST PASSED end to end with the test account: sign-up -> "New radar: Test" email ->
+  Trigger Run -> "Approve first briefing for Test?" (7 signals, 0 roles [roles box unticked], US$2.77;
+  30-day window surfaced Profound/Quantifind/fileAI with named contacts) -> Approve -> first briefing
+  arrived in the test Gmail. Fix after test: banner says "Your first briefing" (was "Your Monday briefing").
+  ==> 15b DONE. To invite the sister: add her email to WEEKLY_ONLY on the cron (she's already in
+  ALLOWED_EMAILS), send the invite email (updated: first briefing within hours, then Mondays).
+  Then: compare old vs new Monday emails for 1-2 weeks -> switch off old Radar (opportunity-radar repo
+  workflow). Session 16 next = pricing / unit economics (~US$12/user/month, 85% AI).
+  TERMINOLOGY (Tim, 20 Nov): Opportunity Radar = an AGENTIC WORKFLOW — code fixes the order of steps and
+  calls Claude AGENTS for the research steps (hunts with web search; sub-editor; find-the-person). Not a
+  multi-agent system. Only layer 4 (the AI engine) is AI at run time; everything else is ordinary code.
+  Boardroom line: "an AI research pipeline wrapped in a small SaaS product".
+  SESSION 17 IDEA (Tim interested): a HYBRID — keep the workflow, add ONE agentic "senior researcher"
+  step per person that reviews the week's finds and may make a few extra searches to fill thin weeks,
+  merge related leads (signal + open role) and drop weak ones; fenced in by budget/step limits; judged by
+  multi-run evals. Lesson: when to give AI control, and how to fence it in.
+  Invite email to sister: FINAL (option-1 opening "a small AI product to understand first-hand how these
+  things get made", home-page reaction step, checklist incl. privacy + all link types + phone).
+  20 Nov 15:00: SISTER INVITED — added to WEEKLY_ONLY on the cron (with Tim) and invite email sent. Waiting
+  for her sign-up -> "New radar" email -> approve her first briefing. Two lists, set by hand in Render:
+  ALLOWED_EMAILS (website: who can sign in) and WEEKLY_ONLY (cron: temporary safety valve for Mondays).
+  To open the trial to everyone later: delete the Test radar (test account), then delete WEEKLY_ONLY.
+  NEXT: (e) first briefing on
+  sign-up (30-day look-back, Tim approves); (g) Tim as user #1 for one Monday; then invite sister (email drafted).
+  IDEA (Tim liked): when a company is both a signal AND has an open role, merge into one lead.
+  DECIDED (Tim, 18 Nov): "STILL WORTH A LOOK FROM LAST WEEK" section at the bottom of each email: top 3
+  SIGNALS from last week (not roles), one line each (company, what happened, who, link), faded, carried
+  over ONCE (2 weeks total), no AI cost. Needs: store full lead details in leads_sent (new JSON column);
+  reword "no repeats" promise -> "won't come back as NEW leads for 30 days" (email footer + landing page).
+  Later: per-lead "done / not interested" link (also measures what people act on).
+  DONE 18 Nov: carry-over built (db.last_week_signals, leads_sent.details column + auto-migration, email
+  section, reworded promises on email/sample/landing page; "Who:" shown only for real names). 41 weekly tests.
+  CANDIDATE POOL DROPPED: the 14-day window already gives each story two Monday runs to be found, and the
+  no-repeat memory stops doubles — a pool would add complexity for little gain.
 
 15b — THE WEEKLY ENGINE FOR EVERY USER
   1. Engine adapter: radar.py runs from a user's config in the DB (not profile.json).
@@ -349,6 +540,37 @@ for 5 testers + ~US$2 per sign-up briefing. Feeds Session 16 (pricing / unit eco
 Concepts: PaaS, production web server (WSGI/gunicorn), environment config, managed database /
 Postgres, stateless app servers, health checks, CI/CD, background jobs / cron workers, multi-tenancy,
 fault isolation, per-tenant cost caps, email deliverability (SPF/DKIM), privacy notice.
+
+### ▶️ NEXT STEPS (agreed 4 Dec)
+Fixes done 1-4 Dec: Neon free compute ran out (100 CU-h) because /healthz pinged the DB every few
+seconds -> /healthz no longer touches the DB (/healthz/db does, for humans). Radar, Morning Brief and
+AI tracker dates now Singapore time (were UTC). Check Neon usage ~8 Dec (<15 CU-h = fine).
+Git habit: in "Claude project" and ai-tracker, always `git pull --rebase --autostash` before `git push`
+(their scheduled jobs save to GitHub). signals-app doesn't need it.
+
+Order agreed:
+  A. PROMPTING SESSION (next, while waiting for sister feedback)
+     - Read the Radar's real prompts in radar_engine.py (research, sub-editor, find-the-person)
+     - Tim rewrites one (e.g. the angle, or "who to contact")
+     - Test old vs new over several runs with the persona checks: a prompt is only better if
+       repeated runs show it (lesson from the +AI persona test)
+     - Prompting Claude-the-builder: define "good", ask for options before code, push back early
+  B. AGENT WORK (Tim keen to see how deep the value goes) - pick one:
+     Radar extensions:
+       - WARM-PATH agent: match each lead against Tim's LinkedIn connections export -> who he knows
+         there / best way in (likely highest value: signal -> someone to message today)
+       - OUTREACH drafter: first message per lead in Tim's voice (pairs with warm-path)
+       - LEAD WATCHER: keeps tracking companies Tim flags; reports new moves
+       - ASK YOUR RADAR: chat across all past leads (RAG)
+       - SENIOR RESEARCHER hybrid (the Session 17 idea above)
+     Separate projects:
+       - MEETING-PREP agent: company + person -> one-page brief, likely questions, Tim's angle
+         (quick build, immediate use for interviews/BD meetings, teaches the core agent loop)
+       - Multi-agent DEAL ROOM: researcher + sceptic + strategist produce an account plan
+         (most advanced pattern; strong boardroom story)
+  C. Session 16 pricing/payments once trial feedback is in (agent features change cost per user)
+  D. Session 18: five real users. Housekeeping: compare old/new Monday emails -> switch off old
+     Radar; delete Test radar; remove WEEKLY_ONLY; Anthropic spend limit (~US$75/month).
 
 ### ▶️ The Product Track: "full AI stack in practice" (Sessions 12+)
 Shift of goal: Sessions 1-11 built agents that serve ME. The product track builds a small real
