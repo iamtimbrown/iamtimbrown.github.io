@@ -32,6 +32,8 @@ import ssl
 import html
 import smtplib
 import datetime
+from zoneinfo import ZoneInfo
+SGT = ZoneInfo("Asia/Singapore")  # GitHub's clock is UTC; dates must be Singapore time
 import urllib.request
 from email.message import EmailMessage
 from anthropic import Anthropic
@@ -153,7 +155,7 @@ SOURCES = [
     "https://www.cnbc.com/id/20910258/device/rss/rss.html",
 ]
 
-TODAY = datetime.date.today().strftime("%A, %d %B %Y")
+TODAY = datetime.datetime.now(SGT).strftime("%A, %d %B %Y")
 
 _numbered = "\n".join(f"  {i + 1}. {u}" for i, u in enumerate(SOURCES))
 
@@ -355,7 +357,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 
 def write_web_page(md):
     """Render the Markdown brief into digest.html next to this script."""
-    stamp = datetime.datetime.now().strftime("%A, %d %B %Y at %H:%M")
+    stamp = datetime.datetime.now(SGT).strftime("%A, %d %B %Y at %H:%M")
     page = PAGE_TEMPLATE.format(body=md_to_html(md), stamp=stamp)
     out_path = os.path.join(here, "digest.html")
     with open(out_path, "w") as f:
@@ -381,7 +383,7 @@ def send_email(md):
     msg.set_content(md)  # plain-text fallback = the raw Markdown
     body_html = PAGE_TEMPLATE.format(
         body=md_to_html(md),
-        stamp=datetime.datetime.now().strftime("%A, %d %B %Y at %H:%M"),
+        stamp=datetime.datetime.now(SGT).strftime("%A, %d %B %Y at %H:%M"),
     )
     msg.add_alternative(body_html, subtype="html")
 
